@@ -1,5 +1,5 @@
 from app import db
-from datetime import datetime
+from datetime import datetime, timezone
 import bcrypt
 
 class User(db.Model):
@@ -14,8 +14,8 @@ class User(db.Model):
     address = db.Column(db.Text)
     avatar = db.Column(db.String(255)) # 用户头像
     is_admin = db.Column(db.Boolean, default=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=datetime.now(timezone.utc))
+    updated_at = db.Column(db.DateTime, default=datetime.now(timezone.utc), onupdate=datetime.now(timezone.utc))
     
     # 关系
     orders = db.relationship('Order', backref='user', lazy=True)

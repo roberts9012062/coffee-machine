@@ -1,3 +1,4 @@
+import logging
 from flask import Blueprint, request, jsonify
 from models.category import Category
 from app import db
@@ -5,6 +6,8 @@ from flask_jwt_extended import jwt_required, get_jwt_identity
 from models.user import User
 
 category_bp = Blueprint('category', __name__)
+
+logger = logging.getLogger(__name__)
 
 @category_bp.route('', methods=['GET'])
 def get_categories():
@@ -78,7 +81,8 @@ def create_category():
         return jsonify({'message': '分类创建成功', 'category': category.to_dict()}), 201
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': '分类创建失败', 'error': str(e)}), 500
+        logger.error('分类创建失败: %s', e)
+        return jsonify({'message': '分类创建失败'}), 500
 
 @category_bp.route('/<int:category_id>', methods=['PUT'])
 @jwt_required()
@@ -113,7 +117,8 @@ def update_category(category_id):
         return jsonify({'message': '分类更新成功', 'category': category.to_dict()}), 200
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': '分类更新失败', 'error': str(e)}), 500
+        logger.error('分类更新失败: %s', e)
+        return jsonify({'message': '分类更新失败'}), 500
 
 @category_bp.route('/<int:category_id>', methods=['DELETE'])
 @jwt_required()
@@ -138,5 +143,6 @@ def delete_category(category_id):
         db.session.rollback()
         # 检查是否是外键约束错误
         if 'foreign key constraint' in str(e).lower():
-            return jsonify({'message': '无法删除：该分类下还有商品，请先删除或移动相关商品', 'error': str(e)}), 400
-        return jsonify({'message': '分类删除失败', 'error': str(e)}), 500
+            return jsonify({'message': '无法删除：该分类下还有商品，请先删除或移动相关商品', '}), 400
+        logger.error('分类删除失败: %s', e)
+        return jsonify({'message': '分类删除失败'}), 500

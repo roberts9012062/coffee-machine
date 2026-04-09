@@ -1,3 +1,4 @@
+import logging
 from flask import Blueprint, request, jsonify
 from models.page import Page
 from app import db
@@ -5,6 +6,8 @@ from flask_jwt_extended import jwt_required, get_jwt_identity, verify_jwt_in_req
 from models.user import User
 
 page_bp = Blueprint('page', __name__)
+
+logger = logging.getLogger(__name__)
 
 def check_admin():
     verify_jwt_in_request()
@@ -124,7 +127,8 @@ def create_page():
         return jsonify({'message': '页面创建成功', 'page': page.to_dict()}), 201
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': '创建失败', 'error': str(e)}), 500
+        logger.error('创建失败: %s', e)
+        return jsonify({'message': '创建失败'}), 500
 
 @page_bp.route('/<int:id>', methods=['PUT'])
 @jwt_required()
@@ -158,7 +162,8 @@ def update_page(id):
         return jsonify({'message': '更新成功', 'page': page.to_dict()}), 200
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': '更新失败', 'error': str(e)}), 500
+        logger.error('更新失败: %s', e)
+        return jsonify({'message': '更新失败'}), 500
 
 @page_bp.route('/<int:id>', methods=['DELETE'])
 @jwt_required()
@@ -176,4 +181,5 @@ def delete_page(id):
         return jsonify({'message': '删除成功'}), 200
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': '删除失败', 'error': str(e)}), 500
+        logger.error('删除失败: %s', e)
+        return jsonify({'message': '删除失败'}), 500

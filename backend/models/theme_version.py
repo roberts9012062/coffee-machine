@@ -1,5 +1,5 @@
 from app import db
-from datetime import datetime
+from datetime import datetime, timezone
 import json
 
 class ThemeVersion(db.Model):
@@ -12,7 +12,7 @@ class ThemeVersion(db.Model):
     variables = db.Column(db.Text, nullable=False)
     scope = db.Column(db.String(50), default='global')
     version = db.Column(db.String(20), nullable=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=datetime.now(timezone.utc))
 
     def to_dict(self):
         return {

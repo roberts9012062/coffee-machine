@@ -1,3 +1,4 @@
+import logging
 from flask import Blueprint, request, jsonify
 from app import db
 from models.menu import Menu
@@ -5,6 +6,8 @@ from flask_jwt_extended import jwt_required, get_jwt_identity
 from models.user import User
 
 menu_bp = Blueprint('menu', __name__)
+
+logger = logging.getLogger(__name__)
 
 def log_audit(action, user_id, details):
     # In a real enterprise app, this would write to a database or audit log service
@@ -42,7 +45,8 @@ def get_menus():
             'per_page': per_page
         }), 200
     except Exception as e:
-        return jsonify({'message': str(e)}), 500
+        logger.error('Operation failed: %s', e)
+        return jsonify({'message': '操作失败'}), 500
 
 @menu_bp.route('', methods=['POST'])
 @jwt_required()
@@ -77,7 +81,8 @@ def create_menu():
         return jsonify({'message': 'Menu created successfully', 'menu': new_menu.to_dict()}), 201
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': str(e)}), 500
+        logger.error('Operation failed: %s', e)
+        return jsonify({'message': '操作失败'}), 500
 
 @menu_bp.route('/<int:id>', methods=['PUT'])
 @jwt_required()
@@ -106,7 +111,8 @@ def update_menu(id):
         return jsonify({'message': 'Menu updated successfully', 'menu': menu.to_dict()}), 200
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': str(e)}), 500
+        logger.error('Operation failed: %s', e)
+        return jsonify({'message': '操作失败'}), 500
 
 @menu_bp.route('/<int:id>', methods=['DELETE'])
 @jwt_required()
@@ -131,7 +137,8 @@ def delete_menu(id):
         return jsonify({'message': 'Menu deleted successfully'}), 200
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': str(e)}), 500
+        logger.error('Operation failed: %s', e)
+        return jsonify({'message': '操作失败'}), 500
 
 @menu_bp.route('/reorder', methods=['POST'])
 @jwt_required()
@@ -161,4 +168,5 @@ def reorder_menus():
         return jsonify({'message': 'Menus reordered successfully'}), 200
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': str(e)}), 500
+        logger.error('Operation failed: %s', e)
+        return jsonify({'message': '操作失败'}), 500

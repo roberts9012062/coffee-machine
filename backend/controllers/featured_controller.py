@@ -1,18 +1,21 @@
+import logging
 from flask import Blueprint, request, jsonify
 from app import db
 from models.featured_product import FeaturedProduct
 from models.product import Product
 from models.user import User
 from flask_jwt_extended import jwt_required, get_jwt_identity
-from datetime import datetime
+from datetime import datetime, timezone
 
 featured_bp = Blueprint('featured', __name__)
+
+logger = logging.getLogger(__name__)
 
 @featured_bp.route('/public', methods=['GET'])
 def get_public_featured():
     """公共端点 - 获取推荐产品列表"""
     try:
-        now = datetime.utcnow()
+        now = datetime.now(timezone.utc)
         # 查询所有推荐产品
         query = FeaturedProduct.query
         featured_items = query.order_by(FeaturedProduct.sort_order).all()
@@ -30,7 +33,8 @@ def get_public_featured():
         
         return jsonify({'products': valid_products}), 200
     except Exception as e:
-        return jsonify({'message': str(e)}), 500
+        logger.error('Operation failed: %s', e)
+        return jsonify({'message': '操作失败'}), 500
 
 @featured_bp.route('', methods=['GET'])
 @jwt_required()
@@ -70,7 +74,8 @@ def get_all_featured():
             'per_page': per_page
         }), 200
     except Exception as e:
-        return jsonify({'message': str(e)}), 500
+        logger.error('Operation failed: %s', e)
+        return jsonify({'message': '操作失败'}), 500
 
 @featured_bp.route('', methods=['POST'])
 @jwt_required()
@@ -107,7 +112,8 @@ def add_featured():
         return jsonify({'message': f'Added {added_count} products to featured list'}), 201
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': str(e)}), 500
+        logger.error('Operation failed: %s', e)
+        return jsonify({'message': '操作失败'}), 500
 
 @featured_bp.route('/<int:id>', methods=['PUT'])
 @jwt_required()
@@ -149,7 +155,8 @@ def update_featured(id):
         return jsonify({'message': 'Updated successfully', 'featured_product': featured.to_dict()}), 200
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': str(e)}), 500
+        logger.error('Operation failed: %s', e)
+        return jsonify({'message': '操作失败'}), 500
 
 @featured_bp.route('/<int:id>', methods=['DELETE'])
 @jwt_required()
@@ -166,7 +173,8 @@ def remove_featured(id):
         return jsonify({'message': 'Removed successfully'}), 200
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': str(e)}), 500
+        logger.error('Operation failed: %s', e)
+        return jsonify({'message': '操作失败'}), 500
 
 @featured_bp.route('/reorder', methods=['POST'])
 @jwt_required()
@@ -189,4 +197,5 @@ def reorder_featured():
         return jsonify({'message': 'Reordered successfully'}), 200
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': str(e)}), 500
+        logger.error('Operation failed: %s', e)
+        return jsonify({'message': '操作失败'}), 500

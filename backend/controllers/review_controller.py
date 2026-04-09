@@ -4,8 +4,24 @@ from models.product import Product
 from app import db
 from flask_jwt_extended import jwt_required, get_jwt_identity, verify_jwt_in_request
 from models.user import User
-from sqlalchemy import desc
+from sqlalchemy import desc, func
 import json
+import logging
+
+logger = logging.getLogger(__name__)
+
+def recalc_product_rating(product_id):
+    """用 SQL 聚合更新商品评分和评价数"""
+    result = db.session.query(
+        func.avg(Review.rating),
+        func.count(Review.id)
+    ).filter_by(product_id=product_id).first()
+    avg_rating = round(float(result[0]), 1) if result[0] else 0.0
+    count = result[1] or 0
+    Product.query.filter_by(id=product_id).update({
+        Product.rating: avg_rating,
+        Product.review_count: count
+    })
 
 review_bp = Blueprint('review', __name__)
 
@@ -49,19 +65,21 @@ def get_product_reviews(product_id):
     pagination = query.paginate(page=page, per_page=per_page, error_out=False)
     reviews = pagination.items
     
-    # 统计信息 (计算所有评论，不只是当前页)
-    all_reviews = Review.query.filter_by(product_id=product_id).all()
-    rating_distribution = {
-        1: 0, 2: 0, 3: 0, 4: 0, 5: 0
-    }
-    for r in all_reviews:
-        if 1 <= r.rating <= 5:
-            rating_distribution[r.rating] += 1
-            
-    total_reviews = len(all_reviews)
-    avg_rating = 0
-    if total_reviews > 0:
-        avg_rating = sum(r.rating for r in all_reviews) / total_reviews
+    # 统计信息 (使用 SQL 聚合)
+    stats = db.session.query(
+        func.avg(Review.rating),
+        func.count(Review.id)
+    ).filter_by(product_id=product_id).first()
+    total_reviews = stats[1] or 0
+    avg_rating = round(float(stats[0]), 1) if stats[0] else 0
+
+    dist_rows = db.session.query(
+        Review.rating, func.count(Review.id)
+    ).filter_by(product_id=product_id).group_by(Review.rating).all()
+    rating_distribution = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0}
+    for rating_val, cnt in dist_rows:
+        if rating_val in rating_distribution:
+            rating_distribution[rating_val] = cnt
         
     return jsonify({
         'reviews': [review.to_dict(current_user_id) for review in reviews],
@@ -121,20 +139,15 @@ def create_review(product_id):
     try:
         db.session.add(review)
         db.session.commit()
-        
-        # 更新商品评分和评价数量
-        reviews = Review.query.filter_by(product_id=product_id).all()
-        total_rating = sum(review.rating for review in reviews)
-        avg_rating = total_rating / len(reviews)
-        
-        product.rating = round(avg_rating, 1)
-        product.review_count = len(reviews)
-        
+
+        # 用 SQL 聚合更新商品评分和评价数量
+        recalc_product_rating(product_id)
         db.session.commit()
         return jsonify({'message': '评价成功', 'review': review.to_dict(user_id)}), 201
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': '评价失败', 'error': str(e)}), 500
+        logger.error('Create review failed: %s', e)
+        return jsonify({'message': '评价失败'}), 500
 
 @review_bp.route('/reviews/<int:review_id>/like', methods=['POST'])
 @jwt_required()
@@ -164,7 +177,8 @@ def like_review(review_id):
         return jsonify({'message': '操作成功', 'action': action, 'likes_count': review.likes_count}), 200
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': '操作失败', 'error': str(e)}), 500
+        logger.error('操作失败: %s', e)
+        return jsonify({'message': '操作失败'}), 500
 
 @review_bp.route('/reviews/<int:review_id>', methods=['PUT'])
 @jwt_required()
@@ -200,22 +214,16 @@ def update_review(review_id):
     
     try:
         db.session.commit()
-        
-        # 更新商品评分
-        product = Product.query.get(review.product_id)
-        reviews = Review.query.filter_by(product_id=review.product_id).all()
-        total_rating = sum(review.rating for review in reviews)
-        avg_rating = total_rating / len(reviews)
-        
-        product.rating = round(avg_rating, 1)
-        product.review_count = len(reviews)
-        
+
+        # 用 SQL 聚合更新商品评分
+        recalc_product_rating(review.product_id)
         db.session.commit()
-        
+
         return jsonify({'message': '评价更新成功', 'review': review.to_dict(user_id)}), 200
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': '评价更新失败', 'error': str(e)}), 500
+        logger.error('Update review failed: %s', e)
+        return jsonify({'message': '评价更新失败'}), 500
 
 @review_bp.route('/reviews/<int:review_id>', methods=['DELETE'])
 @jwt_required()
@@ -236,27 +244,18 @@ def delete_review(review_id):
         return jsonify({'message': '无权限删除该评价'}), 403
     
     product_id = review.product_id
-    
+
     try:
         db.session.delete(review)
-        
-        # 更新商品评分和评价数量
-        reviews = Review.query.filter_by(product_id=product_id).all()
-        if reviews:
-            total_rating = sum(review.rating for review in reviews)
-            avg_rating = total_rating / len(reviews)
-        else:
-            avg_rating = 0
-        
-        product = Product.query.get(product_id)
-        product.rating = round(avg_rating, 1)
-        product.review_count = len(reviews)
-        
+
+        # 用 SQL 聚合更新商品评分和评价数量
+        recalc_product_rating(product_id)
         db.session.commit()
         return jsonify({'message': '评价删除成功'}), 200
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': '评价删除失败', 'error': str(e)}), 500
+        logger.error('Delete review failed: %s', e)
+        return jsonify({'message': '评价删除失败'}), 500
 
 @review_bp.route('/reviews', methods=['GET'])
 @jwt_required()

@@ -1,3 +1,4 @@
+import logging
 from flask import Blueprint, request, jsonify
 from app import db
 from models.section import Section, SectionItem
@@ -5,9 +6,11 @@ from models.product import Product
 from models.user import User
 from flask_jwt_extended import jwt_required, get_jwt_identity
 
-from datetime import datetime
+from datetime import datetime, timezone
 
 section_bp = Blueprint('section', __name__)
+
+logger = logging.getLogger(__name__)
 
 @section_bp.route('/<string:code>', methods=['GET'])
 def get_section(code):
@@ -20,7 +23,7 @@ def get_section(code):
         query = SectionItem.query.filter_by(section_id=section.id, is_active=True)
         
         # Filter by time range
-        now = datetime.utcnow()
+        now = datetime.now(timezone.utc)
         query = query.filter((SectionItem.start_time == None) | (SectionItem.start_time <= now))
         query = query.filter((SectionItem.end_time == None) | (SectionItem.end_time >= now))
         
@@ -36,7 +39,8 @@ def get_section(code):
         
         return jsonify({'section': result}), 200
     except Exception as e:
-        return jsonify({'message': str(e)}), 500
+        logger.error('Operation failed: %s', e)
+        return jsonify({'message': '操作失败'}), 500
 
 # Admin endpoints
 
@@ -52,7 +56,8 @@ def get_all_sections():
         sections = Section.query.all()
         return jsonify({'sections': [s.to_dict() for s in sections]}), 200
     except Exception as e:
-        return jsonify({'message': str(e)}), 500
+        logger.error('Operation failed: %s', e)
+        return jsonify({'message': '操作失败'}), 500
 
 @section_bp.route('', methods=['POST'])
 @jwt_required()
@@ -77,7 +82,8 @@ def create_section():
         return jsonify({'message': 'Section created', 'section': new_section.to_dict()}), 201
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': str(e)}), 500
+        logger.error('Operation failed: %s', e)
+        return jsonify({'message': '操作失败'}), 500
 
 @section_bp.route('/<int:id>', methods=['PUT'])
 @jwt_required()
@@ -101,7 +107,8 @@ def update_section(id):
         return jsonify({'message': 'Section updated', 'section': section.to_dict()}), 200
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': str(e)}), 500
+        logger.error('Operation failed: %s', e)
+        return jsonify({'message': '操作失败'}), 500
 
 # Section Items Management
 
@@ -144,7 +151,8 @@ def add_section_item(section_id):
         return jsonify({'message': 'Item added', 'item': item.to_dict()}), 201
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': str(e)}), 500
+        logger.error('Operation failed: %s', e)
+        return jsonify({'message': '操作失败'}), 500
 
 @section_bp.route('/items/<int:item_id>', methods=['PUT'])
 @jwt_required()
@@ -184,7 +192,8 @@ def update_section_item(item_id):
         return jsonify({'message': 'Item updated', 'item': item.to_dict()}), 200
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': str(e)}), 500
+        logger.error('Operation failed: %s', e)
+        return jsonify({'message': '操作失败'}), 500
 
 @section_bp.route('/items/<int:item_id>', methods=['DELETE'])
 @jwt_required()
@@ -201,4 +210,5 @@ def delete_section_item(item_id):
         return jsonify({'message': 'Item deleted'}), 200
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': str(e)}), 500
+        logger.error('Operation failed: %s', e)
+        return jsonify({'message': '操作失败'}), 500

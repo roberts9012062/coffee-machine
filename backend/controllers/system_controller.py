@@ -1,3 +1,4 @@
+import logging
 from flask import Blueprint, request, jsonify
 from models.system_config import SystemConfig
 from models.email_template import EmailTemplate
@@ -8,6 +9,8 @@ from utils.crypto import encrypt_value, decrypt_value
 from utils.email_sender import send_email
 
 system_bp = Blueprint('system', __name__)
+
+logger = logging.getLogger(__name__)
 
 def check_admin():
     user_id = int(get_jwt_identity())
@@ -66,7 +69,8 @@ def update_email_config():
         return jsonify({'message': '配置更新成功'}), 200
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': '更新失败', 'error': str(e)}), 500
+        logger.error('更新失败: %s', e)
+        return jsonify({'message': '更新失败'}), 500
 
 @system_bp.route('/email-templates', methods=['GET'])
 @jwt_required()
@@ -107,7 +111,8 @@ def create_email_template():
         return jsonify({'message': '模板创建成功', 'template': template.to_dict()}), 201
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': '创建失败', 'error': str(e)}), 500
+        logger.error('创建失败: %s', e)
+        return jsonify({'message': '创建失败'}), 500
 
 @system_bp.route('/email-templates/<int:id>', methods=['PUT'])
 @jwt_required()
@@ -132,7 +137,8 @@ def update_email_template(id):
         return jsonify({'message': '模板更新成功', 'template': template.to_dict()}), 200
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': '更新失败', 'error': str(e)}), 500
+        logger.error('更新失败: %s', e)
+        return jsonify({'message': '更新失败'}), 500
 
 @system_bp.route('/email-test', methods=['POST'])
 @jwt_required()
@@ -210,7 +216,8 @@ def update_website_config():
         return jsonify({'message': '网站配置更新成功'}), 200
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': '更新失败', 'error': str(e)}), 500
+        logger.error('更新失败: %s', e)
+        return jsonify({'message': '更新失败'}), 500
 
 @system_bp.route('/public-config', methods=['GET'])
 def get_public_config():

@@ -1,5 +1,5 @@
 from app import db
-from datetime import datetime
+from datetime import datetime, timezone
 import json
 
 class Review(db.Model):
@@ -12,8 +12,8 @@ class Review(db.Model):
     comment = db.Column(db.Text)
     images = db.Column(db.Text) # 存储图片URL列表的JSON字符串
     likes_count = db.Column(db.Integer, default=0)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=datetime.now(timezone.utc))
+    updated_at = db.Column(db.DateTime, default=datetime.now(timezone.utc), onupdate=datetime.now(timezone.utc))
     
     # 关联点赞记录
     likes = db.relationship('ReviewLike', backref='review', lazy=True, cascade="all, delete-orphan")
@@ -73,6 +73,6 @@ class ReviewLike(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     review_id = db.Column(db.Integer, db.ForeignKey('reviews.id'), nullable=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=datetime.now(timezone.utc))
     
     __table_args__ = (db.UniqueConstraint('user_id', 'review_id', name='unique_user_review_like'),)

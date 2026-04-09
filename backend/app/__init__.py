@@ -29,9 +29,13 @@ def create_app(test_config=None):
         app.config.update(test_config)
     else:
         # 加载正常配置
-        app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('DATABASE_URL', 'postgresql://bbsx123:mateng321@192.168.6.58:5438/kg-db')
+        db_url = os.getenv('DATABASE_URL')
+        if not db_url:
+            raise RuntimeError('DATABASE_URL environment variable is required. Set it before starting the app.')
+        app.config['SQLALCHEMY_DATABASE_URI'] = db_url
         
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+    app.config['MAX_CONTENT_LENGTH'] = 5 * 1024 * 1024  # 5MB 上传限制
     app.config['JWT_SECRET_KEY'] = os.getenv('JWT_SECRET_KEY', 'jwt-secret-key')
     app.config['JWT_ACCESS_TOKEN_EXPIRES'] = 3600  # 1小时过期
     

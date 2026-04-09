@@ -1,3 +1,4 @@
+import logging
 from flask import Blueprint, request, jsonify, send_file, Response
 from app import db
 from models.theme import Theme
@@ -11,15 +12,21 @@ import queue
 
 theme_bp = Blueprint('theme', __name__)
 
+logger = logging.getLogger(__name__)
+
 subscribers = []
+MAX_SUBSCRIBERS = 100
 
 def publish_event(event_type, payload):
     message = json.dumps({'type': event_type, 'data': payload})
-    for q in subscribers:
+    for q in list(subscribers):
         try:
-            q.put(message)
+            q.put(message, block=False)
         except Exception:
-            pass
+            try:
+                subscribers.remove(q)
+            except ValueError:
+                pass
 
 @theme_bp.route('/', methods=['GET'])
 def get_themes():
@@ -231,6 +238,13 @@ def import_theme():
         return jsonify({'message': 'No selected file'}), 400
         
     if file:
+        # 限制文件大小（1MB）
+        file.seek(0, 2)
+        size = file.tell()
+        file.seek(0)
+        if size > 1024 * 1024:
+            return jsonify({'message': '文件大小不能超过1MB'}), 400
+
         try:
             content = json.load(file)
             
@@ -265,7 +279,7 @@ def import_theme():
             publish_event('theme_imported', theme.to_dict())
             return jsonify(theme.to_dict()), 201
         except Exception as e:
-            return jsonify({'message': f'Invalid file format: {str(e)}'}), 400
+            return jsonify({'message': '文件格式无效，请上传有效的JSON主题文件'}), 400
 
 @theme_bp.route('/<int:id>/publish', methods=['POST'])
 @jwt_required()
@@ -332,6 +346,8 @@ def rollback(id, version_id):
 
 @theme_bp.route('/events', methods=['GET'])
 def theme_events():
+    if len(subscribers) >= MAX_SUBSCRIBERS:
+        return jsonify({'message': 'Too many SSE connections'}), 503
     q = queue.SimpleQueue()
     subscribers.append(q)
     def stream():

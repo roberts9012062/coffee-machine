@@ -1,16 +1,19 @@
+import logging
 from flask import Blueprint, request, jsonify
 from app import db
 from models.ad import Ad
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from models.user import User
-from datetime import datetime
+from datetime import datetime, timezone
 
 ad_bp = Blueprint('ad', __name__)
+
+logger = logging.getLogger(__name__)
 
 @ad_bp.route('/public', methods=['GET'])
 def get_public_ads():
     try:
-        now = datetime.utcnow()
+        now = datetime.now(timezone.utc)
         # Filter active ads
         query = Ad.query.filter_by(is_active=True)
         
@@ -27,7 +30,8 @@ def get_public_ads():
             
         return jsonify({'ads': valid_ads}), 200
     except Exception as e:
-        return jsonify({'message': str(e)}), 500
+        logger.error('Operation failed: %s', e)
+        return jsonify({'message': '操作失败'}), 500
 
 @ad_bp.route('', methods=['GET'])
 @jwt_required()
@@ -73,7 +77,8 @@ def get_all_ads():
             'per_page': per_page
         }), 200
     except Exception as e:
-        return jsonify({'message': str(e)}), 500
+        logger.error('Operation failed: %s', e)
+        return jsonify({'message': '操作失败'}), 500
 
 @ad_bp.route('', methods=['POST'])
 @jwt_required()
@@ -116,7 +121,8 @@ def create_ad():
         return jsonify({'message': 'Ad created successfully', 'ad': new_ad.to_dict()}), 201
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': str(e)}), 500
+        logger.error('Operation failed: %s', e)
+        return jsonify({'message': '操作失败'}), 500
 
 @ad_bp.route('/<int:id>', methods=['PUT'])
 @jwt_required()
@@ -158,7 +164,8 @@ def update_ad(id):
         return jsonify({'message': 'Ad updated successfully', 'ad': ad.to_dict()}), 200
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': str(e)}), 500
+        logger.error('Operation failed: %s', e)
+        return jsonify({'message': '操作失败'}), 500
 
 @ad_bp.route('/<int:id>', methods=['DELETE'])
 @jwt_required()
@@ -175,4 +182,5 @@ def delete_ad(id):
         return jsonify({'message': 'Ad deleted successfully'}), 200
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': str(e)}), 500
+        logger.error('Operation failed: %s', e)
+        return jsonify({'message': '操作失败'}), 500

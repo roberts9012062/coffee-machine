@@ -1,3 +1,4 @@
+import logging
 from flask import Blueprint, request, jsonify
 from models.quick_link import QuickLink
 from app import db
@@ -5,6 +6,8 @@ from flask_jwt_extended import jwt_required, get_jwt_identity, verify_jwt_in_req
 from models.user import User
 
 quick_link_bp = Blueprint('quick_link', __name__)
+
+logger = logging.getLogger(__name__)
 
 def check_admin():
     verify_jwt_in_request()
@@ -94,7 +97,8 @@ def create_quick_link():
         return jsonify({'message': '快速链接创建成功', 'link': link.to_dict()}), 201
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': '创建失败', 'error': str(e)}), 500
+        logger.error('创建失败: %s', e)
+        return jsonify({'message': '创建失败'}), 500
 
 @quick_link_bp.route('/<int:id>', methods=['PUT'])
 @jwt_required()
@@ -125,7 +129,8 @@ def update_quick_link(id):
         return jsonify({'message': '更新成功', 'link': link.to_dict()}), 200
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': '更新失败', 'error': str(e)}), 500
+        logger.error('更新失败: %s', e)
+        return jsonify({'message': '更新失败'}), 500
 
 @quick_link_bp.route('/<int:id>', methods=['DELETE'])
 @jwt_required()
@@ -143,7 +148,8 @@ def delete_quick_link(id):
         return jsonify({'message': '删除成功'}), 200
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': '删除失败', 'error': str(e)}), 500
+        logger.error('删除失败: %s', e)
+        return jsonify({'message': '删除失败'}), 500
 
 @quick_link_bp.route('/<int:id>/click', methods=['POST'])
 def track_click(id):
@@ -157,4 +163,5 @@ def track_click(id):
         return jsonify({'message': '点击记录成功', 'click_count': link.click_count}), 200
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': '记录失败', 'error': str(e)}), 500
+        logger.error('记录失败: %s', e)
+        return jsonify({'message': '记录失败'}), 500

@@ -1,3 +1,4 @@
+import logging
 import os
 import uuid
 from flask import Blueprint, request, jsonify, send_from_directory, current_app
@@ -5,6 +6,8 @@ from flask_jwt_extended import jwt_required
 from werkzeug.utils import secure_filename
 
 upload_bp = Blueprint('upload', __name__)
+
+logger = logging.getLogger(__name__)
 
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'webp'}
 

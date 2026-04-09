@@ -1,5 +1,5 @@
 from app import db
-from datetime import datetime
+from datetime import datetime, timezone
 
 class FeaturedProduct(db.Model):
     __tablename__ = 'featured_products'
@@ -10,7 +10,7 @@ class FeaturedProduct(db.Model):
     is_active = db.Column(db.Boolean, default=True)
     start_time = db.Column(db.DateTime, nullable=True)
     end_time = db.Column(db.DateTime, nullable=True)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=datetime.now(timezone.utc))
     
     # Relationship to Product
     product = db.relationship('Product', backref='featured_entries', lazy=True)

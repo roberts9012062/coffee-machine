@@ -1,5 +1,5 @@
 from app import db
-from datetime import datetime
+from datetime import datetime, timezone
 
 class OperationLog(db.Model):
     __tablename__ = 'operation_logs'
@@ -10,7 +10,7 @@ class OperationLog(db.Model):
     resource_type = db.Column(db.String(50), nullable=False)
     resource_id = db.Column(db.Integer, nullable=True)
     details = db.Column(db.Text, nullable=True)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=datetime.now(timezone.utc))
 
     def to_dict(self):
         return {

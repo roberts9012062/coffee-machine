@@ -4,6 +4,9 @@ from models.product import Product
 from app import db
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from models.user import User
+import logging
+
+logger = logging.getLogger(__name__)
 
 order_bp = Blueprint('order', __name__)
 
@@ -104,25 +107,29 @@ def create_order():
     if not isinstance(data['items'], list) or len(data['items']) == 0:
         return jsonify({'message': '订单项不能为空'}), 400
     
-    # 计算订单总金额并验证库存
+    # 计算订单总金额并验证库存（使用行锁防止超卖）
     total_amount = 0
     order_items = []
-    
+
     for item_data in data['items']:
         if 'product_id' not in item_data or 'quantity' not in item_data:
             return jsonify({'message': '订单项缺少product_id或quantity'}), 400
-        
-        product = Product.query.get(item_data['product_id'])
-        if not product or not product.is_active:
+
+        # 使用 SELECT ... FOR UPDATE 行锁
+        product = db.session.query(Product).filter(
+            Product.id == item_data['product_id'],
+            Product.is_active == True
+        ).with_for_update().first()
+        if not product:
             return jsonify({'message': f'商品ID {item_data["product_id"]} 不存在'}), 400
-        
+
         if product.stock < item_data['quantity']:
             return jsonify({'message': f'商品 {product.name} 库存不足'}), 400
-        
+
         # 计算商品总价
         item_total = product.price * item_data['quantity']
         total_amount += item_total
-        
+
         # 创建订单项
         order_item = OrderItem(
             product_id=product.id,
@@ -130,7 +137,7 @@ def create_order():
             unit_price=product.price
         )
         order_items.append(order_item)
-        
+
         # 减少库存
         product.stock -= item_data['quantity']
     
@@ -153,7 +160,8 @@ def create_order():
         return jsonify({'message': '订单创建成功', 'order': order.to_dict()}), 201
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': '订单创建失败', 'error': str(e)}), 500
+        logger.error('Order creation failed: %s', e)
+        return jsonify({'message': '订单创建失败'}), 500
 
 @order_bp.route('/<int:order_id>/status', methods=['PUT'])
 @jwt_required()
@@ -189,7 +197,8 @@ def update_order_status(order_id):
         return jsonify({'message': '订单状态更新成功', 'order': order.to_dict()}), 200
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': '订单状态更新失败', 'error': str(e)}), 500
+        logger.error('Order status update failed: %s', e)
+        return jsonify({'message': '订单状态更新失败'}), 500
 
 @order_bp.route('/<int:order_id>', methods=['DELETE'])
 @jwt_required()
@@ -214,4 +223,5 @@ def delete_order(order_id):
         return jsonify({'message': '订单删除成功'}), 200
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': '订单删除失败', 'error': str(e)}), 500
+        logger.error('Order deletion failed: %s', e)
+        return jsonify({'message': '订单删除失败'}), 500

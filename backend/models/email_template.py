@@ -1,5 +1,5 @@
 from app import db
-from datetime import datetime
+from datetime import datetime, timezone
 
 class EmailTemplate(db.Model):
     __tablename__ = 'email_templates'
@@ -10,7 +10,7 @@ class EmailTemplate(db.Model):
     subject = db.Column(db.String(255), nullable=False)
     body_html = db.Column(db.Text, nullable=True)
     body_text = db.Column(db.Text, nullable=True)
-    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.now(timezone.utc), onupdate=datetime.now(timezone.utc))
 
     def to_dict(self):
         return {

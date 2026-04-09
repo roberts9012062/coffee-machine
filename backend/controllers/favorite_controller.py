@@ -1,3 +1,4 @@
+import logging
 from flask import Blueprint, request, jsonify
 from models.favorite import Favorite
 from models.product import Product
@@ -5,6 +6,8 @@ from app import db
 from flask_jwt_extended import jwt_required, get_jwt_identity
 
 favorite_bp = Blueprint('favorite', __name__)
+
+logger = logging.getLogger(__name__)
 
 @favorite_bp.route('', methods=['GET'])
 @jwt_required()
@@ -41,7 +44,8 @@ def add_favorite():
         return jsonify({'message': '收藏成功', 'favorite': favorite.to_dict()}), 201
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': '收藏失败', 'error': str(e)}), 500
+        logger.error('收藏失败: %s', e)
+        return jsonify({'message': '收藏失败'}), 500
 
 @favorite_bp.route('/<int:favorite_id>', methods=['DELETE'])
 @jwt_required()
@@ -62,7 +66,8 @@ def remove_favorite(favorite_id):
         return jsonify({'message': '已取消收藏'}), 200
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': '取消收藏失败', 'error': str(e)}), 500
+        logger.error('取消收藏失败: %s', e)
+        return jsonify({'message': '取消收藏失败'}), 500
 
 @favorite_bp.route('/product/<int:product_id>', methods=['DELETE'])
 @jwt_required()
@@ -80,4 +85,5 @@ def remove_favorite_by_product(product_id):
         return jsonify({'message': '已取消收藏'}), 200
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': '取消收藏失败', 'error': str(e)}), 500
+        logger.error('取消收藏失败: %s', e)
+        return jsonify({'message': '取消收藏失败'}), 500

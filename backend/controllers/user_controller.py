@@ -9,9 +9,12 @@ from app import db
 from flask_jwt_extended import create_access_token, jwt_required, get_jwt_identity
 from datetime import timedelta, datetime
 from utils.email_sender import send_email
-import random
+import secrets
 import string
 from werkzeug.security import generate_password_hash, check_password_hash
+import logging
+
+logger = logging.getLogger(__name__)
 
 user_bp = Blueprint('user', __name__)
 
@@ -30,15 +33,15 @@ def send_code():
         
     # 频率限制 (60秒)
     last_verification = EmailVerification.query.filter_by(email=email).order_by(EmailVerification.created_at.desc()).first()
-    if last_verification and (datetime.utcnow() - last_verification.created_at).total_seconds() < 60:
+    if last_verification and (datetime.now(timezone.utc) - last_verification.created_at).total_seconds() < 60:
          return jsonify({'message': '请等待60秒后再次获取验证码'}), 429
          
     # 生成6位数字验证码
-    code = ''.join(random.choices(string.digits, k=6))
+    code = ''.join(secrets.choice(string.digits) for _ in range(6))
     # 哈希存储验证码
     hashed_code = generate_password_hash(code)
     
-    expires_at = datetime.utcnow() + timedelta(minutes=5)
+    expires_at = datetime.now(timezone.utc) + timedelta(minutes=5)
     
     verification = EmailVerification(
         email=email,
@@ -66,7 +69,8 @@ def send_code():
             return jsonify({'message': '验证码已发送，请注意查收'}), 200
         except Exception as e:
             db.session.rollback()
-            return jsonify({'message': '验证码保存失败', 'error': str(e)}), 500
+            logger.error('Failed to save verification code: %s', e)
+            return jsonify({'message': '验证码保存失败'}), 500
     else:
         return jsonify({'message': '邮件发送失败', 'error': msg}), 500
 
@@ -87,7 +91,7 @@ def register():
     if not verification:
         return jsonify({'message': '验证码无效或不存在'}), 400
         
-    if verification.expires_at < datetime.utcnow():
+    if verification.expires_at < datetime.now(timezone.utc):
         return jsonify({'message': '验证码已过期，请重新获取'}), 400
         
     if not check_password_hash(verification.code, data['code']):
@@ -123,7 +127,8 @@ def register():
         return jsonify({'message': '注册成功', 'user': user.to_dict()}), 201
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': '注册失败', 'error': str(e)}), 500
+        logger.error('Registration failed: %s', e)
+        return jsonify({'message': '注册失败'}), 500
 
 @user_bp.route('/login', methods=['POST'])
 def login():
@@ -195,7 +200,8 @@ def update_profile():
         return jsonify({'message': '信息更新成功', 'user': user.to_dict()}), 200
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': '更新失败', 'error': str(e)}), 500
+        logger.error('Profile update failed: %s', e)
+        return jsonify({'message': '更新失败'}), 500
 
 @user_bp.route('/admin/login', methods=['POST'])
 def admin_login():
@@ -314,7 +320,8 @@ def create_user():
         return jsonify({'message': '用户创建成功', 'user': user.to_dict()}), 201
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': '创建用户失败', 'error': str(e)}), 500
+        logger.error('User creation failed: %s', e)
+        return jsonify({'message': '创建用户失败'}), 500
 
 @user_bp.route('/users/<int:user_id>', methods=['GET'])
 @jwt_required()
@@ -388,7 +395,8 @@ def update_user(user_id):
         return jsonify({'message': '用户更新成功', 'user': user.to_dict()}), 200
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': '更新用户失败', 'error': str(e)}), 500
+        logger.error('User update failed: %s', e)
+        return jsonify({'message': '更新用户失败'}), 500
 
 @user_bp.route('/users/<int:user_id>', methods=['DELETE'])
 @jwt_required()
@@ -419,7 +427,8 @@ def delete_user(user_id):
         return jsonify({'message': '用户删除成功'}), 200
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': '删除用户失败', 'error': str(e)}), 500
+        logger.error('User deletion failed: %s', e)
+        return jsonify({'message': '删除用户失败'}), 500
 
 @user_bp.route('/admin/dashboard/stats', methods=['GET'])
 @jwt_required()
@@ -468,11 +477,11 @@ def get_dashboard_stats():
         else:
             total_revenue = float(total_revenue)
         
-        # 获取最近5条订单
-        recent_orders = Order.query.order_by(Order.created_at.desc()).limit(5).all()
+        # 获取最近5条订单（join User 避免 N+1）
+        recent_orders = Order.query.join(User, Order.user_id == User.id, isouter=True).order_by(Order.created_at.desc()).limit(5).all()
         recent_orders_data = []
         for order in recent_orders:
-            order_user = User.query.get(order.user_id)
+            order_user = User.query.get(order.user_id) if order.user_id else None
             recent_orders_data.append({
                 'id': order.id,
                 'user': {
@@ -513,4 +522,5 @@ def get_dashboard_stats():
             'recent_orders': recent_orders_data
         }), 200
     except Exception as e:
-        return jsonify({'message': '获取统计数据失败', 'error': str(e)}), 500
+        logger.error('Dashboard stats query failed: %s', e)
+        return jsonify({'message': '获取统计数据失败'}), 500

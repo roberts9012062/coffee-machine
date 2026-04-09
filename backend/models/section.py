@@ -1,5 +1,5 @@
 from app import db
-from datetime import datetime
+from datetime import datetime, timezone
 
 class Section(db.Model):
     __tablename__ = 'sections'
@@ -11,8 +11,8 @@ class Section(db.Model):
     display_limit = db.Column(db.Integer, default=8)
     sort_by = db.Column(db.String(20), default='sort_order') # sort_order, newest, click_count
     template_type = db.Column(db.String(20), default='grid') # grid, carousel
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=datetime.now(timezone.utc))
+    updated_at = db.Column(db.DateTime, default=datetime.now(timezone.utc), onupdate=datetime.now(timezone.utc))
 
     # Relationship
     items = db.relationship('SectionItem', backref='section', lazy=True, cascade="all, delete-orphan")
@@ -48,7 +48,7 @@ class SectionItem(db.Model):
     start_time = db.Column(db.DateTime, nullable=True)
     end_time = db.Column(db.DateTime, nullable=True)
     
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=datetime.now(timezone.utc))
 
     product = db.relationship('Product', lazy=True)
 

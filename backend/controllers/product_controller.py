@@ -4,6 +4,9 @@ from models.category import Category
 from app import db
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from models.user import User
+import logging
+
+logger = logging.getLogger(__name__)
 
 product_bp = Blueprint('product', __name__)
 
@@ -105,7 +108,8 @@ def create_product():
         return jsonify({'message': '商品创建成功', 'product': product.to_dict()}), 201
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': '商品创建失败', 'error': str(e)}), 500
+        logger.error('Product creation failed: %s', e)
+        return jsonify({'message': '商品创建失败'}), 500
 
 @product_bp.route('/<int:product_id>', methods=['PUT'])
 @jwt_required()
@@ -159,7 +163,8 @@ def update_product(product_id):
         return jsonify({'message': '商品更新成功', 'product': product.to_dict()}), 200
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': '商品更新失败', 'error': str(e)}), 500
+        logger.error('Product update failed: %s', e)
+        return jsonify({'message': '商品更新失败'}), 500
 
 @product_bp.route('/<int:product_id>', methods=['DELETE'])
 @jwt_required()
@@ -186,17 +191,18 @@ def delete_product(product_id):
         db.session.rollback()
         # 检查是否是外键约束错误
         if 'foreign key constraint' in str(e).lower():
-            return jsonify({'message': '无法删除：该商品已被订单或其他数据引用，请尝试下架商品', 'error': str(e)}), 400
-        return jsonify({'message': '商品删除失败', 'error': str(e)}), 500
+            return jsonify({'message': '无法删除：该商品已被订单或其他数据引用，请尝试下架商品'}), 400
+        logger.error('Product deletion failed: %s', e)
+        return jsonify({'message': '商品删除失败'}), 500
 
-from datetime import datetime, timedelta
+from datetime import datetime, timezone, timedelta
 from models.featured_product import FeaturedProduct
 
 @product_bp.route('/featured', methods=['GET'])
 def get_featured_products():
     """获取热门推荐商品"""
     try:
-        now = datetime.utcnow()
+        now = datetime.now(timezone.utc)
         # Join with Product to ensure product exists and is active
         query = db.session.query(FeaturedProduct).join(Product).filter(Product.is_active == True)
         
@@ -220,13 +226,14 @@ def get_featured_products():
              
         return jsonify({'products': valid_products}), 200
     except Exception as e:
-        return jsonify({'message': str(e)}), 500
+        logger.error('Get featured products failed: %s', e)
+        return jsonify({'message': '获取推荐商品失败'}), 500
 
 @product_bp.route('/new-arrivals', methods=['GET'])
 def get_new_arrivals():
     """获取新品上市 (最近30天)"""
     try:
-        thirty_days_ago = datetime.utcnow() - timedelta(days=30)
+        thirty_days_ago = datetime.now(timezone.utc) - timedelta(days=30)
         products = Product.query.filter(
             Product.is_active == True,
             Product.created_at >= thirty_days_ago
@@ -234,4 +241,5 @@ def get_new_arrivals():
         
         return jsonify({'products': [p.to_dict() for p in products]}), 200
     except Exception as e:
-        return jsonify({'message': str(e)}), 500
+        logger.error('Get new arrivals failed: %s', e)
+        return jsonify({'message': '获取新品失败'}), 500
