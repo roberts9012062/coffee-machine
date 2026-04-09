@@ -1,0 +1,167 @@
+/* ==========================================================================
+   Admin Dashboard Unified Styles
+   使用统一的CSS变量系统 (color-variables.css)
+   支持风格管理动态切换
+   ========================================================================== */
+
+/* --- 1. 通用组件样式 --- */
+
+/* 容器背景 */
+.bg-container {
+  background-color: var(--color-bg-container);
+}
+
+/* 次要背景 */
+.bg-secondary {
+  background-color: var(--color-bg-secondary);
+}
+
+/* 输入框背景 */
+.bg-input {
+  background-color: var(--color-bg-input);
+}
+
+/* 文字颜色 */
+.text-title {
+  color: var(--color-text-title);
+}
+
+.text-content {
+  color: var(--color-text-content);
+}
+
+.text-muted {
+  color: var(--color-text-muted);
+}
+
+/* 边框颜色 */
+.border-light {
+  border-color: var(--color-border-light);
+}
+
+.border-medium {
+  border-color: var(--color-border-medium);
+}
+
+/* 主要按钮 */
+.btn-primary {
+  background-color: var(--color-primary-main);
+  color: white;
+}
+
+.btn-primary:hover {
+  background-color: var(--color-primary-hover);
+}
+
+/* 次要按钮 */
+.btn-secondary {
+  background-color: var(--color-secondary-light);
+  color: var(--color-text-content);
+}
+
+.btn-secondary:hover {
+  background-color: var(--color-secondary-main);
+  color: white;
+}
+
+/* --- 2. 状态颜色 --- */
+
+.text-success {
+  color: var(--color-success);
+}
+
+.text-warning {
+  color: var(--color-warning);
+}
+
+.text-error {
+  color: var(--color-error);
+}
+
+.text-info {
+  color: var(--color-info);
+}
+
+/* 状态背景 */
+.bg-success {
+  background-color: var(--color-surface-success);
+  color: var(--color-text-success-highlight);
+}
+
+.bg-warning {
+  background-color: var(--color-surface-warning);
+  color: var(--color-text-warning-highlight);
+}
+
+.bg-error {
+  background-color: var(--color-surface-error);
+  color: var(--color-text-error-highlight);
+}
+
+.bg-info {
+  background-color: var(--color-surface-info);
+  color: var(--color-text-info-highlight);
+}
+
+/* --- 3. 表单组件 --- */
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+select,
+textarea {
+  background-color: var(--color-bg-input);
+  color: var(--color-text-content);
+  border-color: var(--color-border-medium);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--color-border-focus);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+/* --- 4. 表格样式 --- */
+
+table thead {
+  background-color: var(--color-bg-table-header);
+}
+
+table tbody tr:hover {
+  background-color: var(--color-bg-secondary);
+}
+
+/* --- 5. 导航样式 --- */
+
+/* 激活菜单项 */
+.bg-primary {
+  background-color: var(--color-primary-main);
+  color: white;
+}
+
+.bg-primary:hover {
+  background-color: var(--color-primary-hover);
+}
+
+/* --- 6. 卡片和模态框 --- */
+
+.shadow-sm {
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+
+.shadow-md {
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+/* --- 7. 禁用状态 --- */
+
+button:disabled,
+input:disabled {
+  background-color: var(--color-btn-disabled-bg);
+  color: var(--color-btn-disabled-text);
+  cursor: not-allowed;
+  opacity: 0.6;
+}

@@ -1,0 +1,179 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* 
+ * Main Stylesheet
+ * Integrates with color-variables.css
+ */
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  line-height: 1.6;
+  background-color: var(--color-bg-body);
+  color: var(--color-text-content);
+}
+
+/* 前台容器样式隔离 */
+.front-container {
+  /* 强制背景色不变 */
+  background-color: var(--color-bg-body) !important;
+  color: var(--color-text-title) !important;
+}
+
+/* 即使在dark模式下，前台容器也不变色 */
+.dark .front-container {
+  background-color: var(--color-bg-body) !important;
+  color: var(--color-text-title) !important;
+}
+
+/* 自定义组件样式 */
+.btn {
+  @apply px-4 py-2 rounded-md font-medium transition-all duration-200;
+}
+
+.front-container .btn-primary,
+.btn-primary:not(.admin-container *) {
+  background-color: var(--color-primary-main);
+  color: var(--color-text-inverse);
+}
+.front-container .btn-primary:hover,
+.btn-primary:not(.admin-container *):hover {
+  background-color: var(--color-primary-hover);
+}
+
+.front-container .text-primary,
+.text-primary:not(.admin-container *) {
+  color: var(--color-primary-main);
+}
+.front-container .text-primary:hover,
+.text-primary:not(.admin-container *):hover {
+  color: var(--color-primary-hover);
+}
+
+.btn-secondary {
+  /* Using Tailwind utility classes which now reference our variables */
+  @apply bg-secondary-light text-secondary hover:bg-secondary-hover hover:text-white dark:bg-secondary dark:text-inverse dark:hover:bg-secondary-active;
+}
+
+/* 前台 secondary 按钮在暗黑模式下也不变色（如果需要完全隔离） */
+.dark .front-container .btn-secondary {
+    background-color: var(--color-secondary-light) !important;
+    color: var(--color-secondary-main) !important;
+}
+.dark .front-container .btn-secondary:hover {
+    background-color: var(--color-secondary-main) !important;
+    color: var(--color-text-inverse) !important;
+}
+
+.card {
+  @apply bg-container rounded-lg shadow-md overflow-hidden transition-all duration-300 hover:shadow-lg;
+}
+
+/* 前台卡片在暗黑模式下保持白色 */
+.dark .front-container .card {
+    background-color: #ffffff !important;
+    color: #1f2937 !important;
+}
+
+/* 响应式设计 */
+.container {
+  @apply mx-auto px-4;
+}
+
+/* 平滑滚动 */
+html {
+  scroll-behavior: smooth;
+}
+
+/* 毛玻璃效果 */
+.backdrop-blur {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* 模态框动画 */
+.modal-overlay {
+  @apply fixed inset-0 bg-overlay z-50 flex items-center justify-center transition-opacity duration-300;
+}
+
+.modal-overlay-enter {
+  opacity: 0;
+}
+
+.modal-overlay-enter-active {
+  opacity: 1;
+}
+
+.modal-overlay-leave {
+  opacity: 1;
+}
+
+.modal-overlay-leave-active {
+  opacity: 0;
+}
+
+.modal-content {
+  @apply bg-container bg-opacity-95 backdrop-blur rounded-xl shadow-2xl p-8 max-w-md w-full transform transition-all duration-300 ease-out;
+}
+
+.modal-content-enter {
+  opacity: 0;
+  transform: scale(0.9) translateY(-20px);
+}
+
+.modal-content-enter-active {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+.modal-content-leave {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+.modal-content-leave-active {
+  opacity: 0;
+  transform: scale(0.9) translateY(-20px);
+}
+
+/* 毛玻璃卡片 */
+.glass-card {
+  @apply bg-container bg-opacity-90 backdrop-blur rounded-lg shadow-lg border border-white border-opacity-20;
+}
+
+/* 毛玻璃按钮 */
+.glass-btn {
+  @apply px-4 py-2 rounded-md font-medium transition-all duration-300 bg-container bg-opacity-80 backdrop-blur hover:bg-opacity-100 border border-white border-opacity-20;
+}
+
+/* 首页 Swiper 导航箭头美化 */
+.home-swiper .swiper-button-next,
+.home-swiper .swiper-button-prev {
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  background-color: rgba(255, 255, 255, 0.9);
+  color: var(--color-primary-main);
+  box-shadow: 0 10px 15px rgba(15, 23, 42, 0.15);
+  transform: translateY(-50%);
+}
+
+.home-swiper .swiper-button-next::after,
+.home-swiper .swiper-button-prev::after {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* 悬停时加强对比度 */
+.home-swiper.group:hover .swiper-button-next,
+.home-swiper.group:hover .swiper-button-prev {
+  background-color: var(--color-primary-main);
+  color: #ffffff;
+}
+
+/* 禁用状态淡出 */
+.home-swiper .swiper-button-disabled {
+  opacity: 0;
+  cursor: default;
+}

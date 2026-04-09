@@ -1,0 +1,178 @@
+/* 
+ * Frontend Color Variables Management
+ * Centralized color scheme for the frontend application
+ * Supports Light and Dark modes
+ * 
+ * See COLORS.md for full documentation.
+ */
+
+:root {
+  /* ==========================================================================
+     1. Brand Colors (品牌色)
+     ========================================================================== */
+  
+  /* Primary - Main actions, navigation active states, links */
+  --color-primary-main: #2563eb;      /* Blue 600 */
+  --color-primary-hover: #1d4ed8;     /* Blue 700 */
+  --color-primary-active: #1e40af;    /* Blue 800 */
+  --color-primary-light: #eff6ff;     /* Blue 50 - Background tints */
+  
+  /* Secondary - Neutral actions, muted elements */
+  --color-secondary-main: #64748b;    /* Slate 500 */
+  --color-secondary-hover: #475569;   /* Slate 600 */
+  --color-secondary-active: #334155;  /* Slate 700 */
+  --color-secondary-light: #f1f5f9;   /* Slate 100 - Used for secondary backgrounds */
+
+  /* Accent/Tertiary - Highlights, Call to actions requiring differentiation */
+  --color-tertiary-main: #f97316;     /* Orange 500 */
+  --color-tertiary-hover: #ea580c;    /* Orange 600 */
+
+  /* ==========================================================================
+     2. Text Colors (文字颜色)
+     ========================================================================== */
+  
+  --color-text-title: #111827;        /* Gray 900 - Headings, Heavy emphasis */
+  --color-text-content: #374151;      /* Gray 700 - Body text, Form inputs */
+  --color-text-muted: #6b7280;        /* Gray 500 - Metadata, Hints, Placeholders */
+  --color-text-placeholder: #9ca3af;  /* Gray 400 - Disabled text */
+  --color-text-inverse: #ffffff;      /* White - Text on dark backgrounds */
+
+  /* ==========================================================================
+     3. Background Colors (背景色)
+     ========================================================================== */
+  
+  --color-bg-body: #f3f4f6;           /* Gray 100 - Main page background */
+  --color-bg-container: #ffffff;      /* White - Cards, Modals, Main content areas */
+  --color-bg-surface: #f9fafb;        /* Gray 50 - Input, Textarea backgrounds */
+  --color-bg-secondary: #f9fafb;      /* Gray 50 - Sidebar, Section headers, Table headers */
+  --color-bg-table-header: #f9fafb;   /* Gray 50 - Explicit alias for tables */
+  --color-bg-overlay: rgba(0, 0, 0, 0.5); /* Modal backdrops */
+  --color-bg-input: #ffffff;          /* Form input background */
+
+  /* ==========================================================================
+     4. Border Colors (边框色)
+     ========================================================================== */
+  
+  --color-border-light: #e5e7eb;      /* Gray 200 - Dividers, Subtle borders */
+  --color-border-medium: #d1d5db;     /* Gray 300 - Input borders, Card borders */
+  --color-border-divider: #e5e7eb;    /* Gray 200 - Alias for dividers */
+  --color-border-focus: #2563eb;      /* Blue 600 - Focus rings (matches primary) */
+
+  /* ==========================================================================
+     5. Status Colors (状态色)
+     ========================================================================== */
+
+  /* Base Status Colors - Used for icons, text highlights */
+  --color-success: #059669;           /* Emerald 600 */
+  --color-warning: #d97706;           /* Amber 600 */
+  --color-error: #dc2626;             /* Red 600 */
+  --color-info: #2563eb;              /* Blue 600 */
+  --color-purple: #7c3aed;            /* Violet 600 */
+
+  /* Surface Colors - Used for badges, alerts backgrounds (Light tint) */
+  --color-surface-success: #ecfdf5;   /* Emerald 50 */
+  --color-surface-warning: #fffbeb;   /* Amber 50 */
+  --color-surface-error: #fef2f2;     /* Red 50 */
+  --color-surface-info: #eff6ff;      /* Blue 50 */
+  --color-surface-purple: #f5f3ff;    /* Violet 50 */
+
+  /* High Contrast Text on Surface - For text inside badges/alerts */
+  --color-text-success-highlight: #047857; /* Emerald 700 */
+  --color-text-warning-highlight: #b45309; /* Amber 700 */
+  --color-text-error-highlight: #b91c1c;   /* Red 700 */
+  --color-text-info-highlight: #1d4ed8;    /* Blue 700 */
+  --color-text-purple-highlight: #6d28d9;  /* Violet 700 */
+
+  /* ==========================================================================
+     6. Component Specific (组件专用)
+     ========================================================================== */
+  
+  --color-btn-disabled-bg: #e5e7eb;
+  --color-btn-disabled-text: #9ca3af;
+}
+
+/* 
+ * Dark Mode Overrides
+ * Activated by .dark class on <html> or <body>
+ */
+.dark {
+  /* ==========================================================================
+     1. Brand Colors (Dark Mode)
+     ========================================================================== */
+  
+  --color-primary-main: #3b82f6;      /* Blue 500 - Lighter for visibility on dark */
+  --color-primary-hover: #60a5fa;     /* Blue 400 - Even lighter for hover */
+  --color-primary-active: #2563eb;    /* Blue 600 */
+  --color-primary-light: rgba(59, 130, 246, 0.15); /* Transparent Blue tint */
+
+  --color-secondary-main: #94a3b8;    /* Slate 400 */
+  --color-secondary-hover: #cbd5e1;   /* Slate 300 */
+  --color-secondary-active: #e2e8f0;  /* Slate 200 */
+  --color-secondary-light: #1e293b;   /* Slate 800 - Secondary background */
+
+  --color-tertiary-main: #fb923c;     /* Orange 400 */
+  --color-tertiary-hover: #fdba74;    /* Orange 300 */
+
+  /* ==========================================================================
+     2. Text Colors (Dark Mode)
+     ========================================================================== */
+  
+  --color-text-title: #f9fafb;        /* Gray 50 - High contrast white */
+  --color-text-content: #d1d5db;      /* Gray 300 - Readable grey */
+  --color-text-muted: #9ca3af;        /* Gray 400 - Muted grey */
+  --color-text-placeholder: #6b7280;  /* Gray 500 */
+  --color-text-inverse: #111827;      /* Gray 900 - Text on light components in dark mode */
+
+  /* ==========================================================================
+     3. Background Colors (Dark Mode)
+     ========================================================================== */
+  
+  --color-bg-body: #111827;           /* Gray 900 - Deep dark background */
+  --color-bg-container: #1f2937;      /* Gray 800 - Lighter card background */
+  --color-bg-surface: #374151;        /* Gray 700 - Input, Textarea backgrounds (darker than container) */
+  --color-bg-secondary: #111827;      /* Gray 900 - Blends with body or matches container */
+  --color-bg-table-header: #374151;   /* Gray 700 - Distinct header */
+  --color-bg-overlay: rgba(0, 0, 0, 0.75); /* Darker overlay */
+  --color-bg-input: #1f2937;          /* Matches container */
+
+  /* ==========================================================================
+     4. Border Colors (Dark Mode)
+     ========================================================================== */
+  
+  --color-border-light: #374151;      /* Gray 700 */
+  --color-border-medium: #4b5563;     /* Gray 600 */
+  --color-border-divider: #4b5563;    /* Gray 600 - Dividers in dark mode */
+  --color-border-focus: #3b82f6;      /* Blue 500 */
+
+  /* ==========================================================================
+     5. Status Colors (Dark Mode)
+     ========================================================================== */
+  
+  /* Lighter/Brighter base colors for visibility against dark backgrounds */
+  --color-success: #34d399;           /* Emerald 400 */
+  --color-warning: #fbbf24;           /* Amber 400 */
+  --color-error: #f87171;             /* Red 400 */
+  --color-info: #60a5fa;              /* Blue 400 */
+  --color-purple: #a78bfa;            /* Violet 400 */
+
+  /* Transparent tints for surfaces to avoid stark white patches */
+  --color-surface-success: rgba(16, 185, 129, 0.15);
+  --color-surface-warning: rgba(245, 158, 11, 0.15);
+  --color-surface-error: rgba(239, 68, 68, 0.15);
+  --color-surface-info: rgba(59, 130, 246, 0.15);
+  --color-surface-purple: rgba(139, 92, 246, 0.15);
+
+  /* Matching text colors (usually same as base or slightly lighter) */
+  --color-text-success-highlight: #34d399;
+  --color-text-warning-highlight: #fbbf24;
+  --color-text-error-highlight: #f87171;
+  --color-text-info-highlight: #60a5fa;
+  --color-text-purple-highlight: #a78bfa;
+
+  /* ==========================================================================
+     6. Component Specific (Dark Mode)
+     ========================================================================== */
+  
+  --color-btn-disabled-bg: #374151;
+  --color-btn-disabled-text: #6b7280;
+}
