@@ -354,7 +354,7 @@ export default {
       placeholder: '请输入页面内容...',
       MENU_CONF: {
         uploadImage: {
-          server: 'http://localhost:5000/api/upload',
+          server: '/api/upload',
           fieldName: 'file',
           headers: {
             Authorization: `Bearer ${localStorage.getItem('access_token')}`
@@ -404,7 +404,7 @@ export default {
           params.append('search', searchQuery.value);
         }
         
-        const response = await fetch(`http://localhost:5000/api/pages/?${params}`, {
+        const response = await fetch(`/api/pages/?${params}`, {
           headers: {
             'Authorization': `Bearer ${localStorage.getItem('access_token')}`
           }
@@ -463,7 +463,7 @@ export default {
       try {
         loading.value = true;
         // 获取完整的页面数据
-        const response = await fetch(`http://localhost:5000/api/pages/${page.slug}`);
+        const response = await fetch(`/api/pages/${page.slug}`);
         
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`);
@@ -505,8 +505,8 @@ export default {
 
       try {
         const url = showEditModal.value 
-          ? `http://localhost:5000/api/pages/${editingId.value}`
-          : 'http://localhost:5000/api/pages/';
+          ? `/api/pages/${editingId.value}`
+          : '/api/pages/';
         
         const response = await fetch(url, {
           method: showEditModal.value ? 'PUT' : 'POST',
@@ -534,7 +534,7 @@ export default {
     // 切换页面状态
     const togglePageStatus = async (page) => {
       try {
-        const response = await fetch(`http://localhost:5000/api/pages/${page.id}`, {
+        const response = await fetch(`/api/pages/${page.id}`, {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',
@@ -606,7 +606,7 @@ export default {
     // 删除页面
     const deletePage = async (id) => {
       try {
-        const response = await fetch(`http://localhost:5000/api/pages/${id}`, {
+        const response = await fetch(`/api/pages/${id}`, {
           method: 'DELETE',
           headers: {
             'Authorization': `Bearer ${localStorage.getItem('access_token')}`

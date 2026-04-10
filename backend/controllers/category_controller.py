@@ -143,6 +143,6 @@ def delete_category(category_id):
         db.session.rollback()
         # 检查是否是外键约束错误
         if 'foreign key constraint' in str(e).lower():
-            return jsonify({'message': '无法删除：该分类下还有商品，请先删除或移动相关商品', '}), 400
+            return jsonify({'message': '无法删除：该分类下还有商品，请先删除或移动相关商品'}), 400
         logger.error('分类删除失败: %s', e)
         return jsonify({'message': '分类删除失败'}), 500

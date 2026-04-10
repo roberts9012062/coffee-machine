@@ -321,7 +321,7 @@ export default {
     // 获取邮箱配置
     const fetchEmailConfig = async () => {
       try {
-        const response = await fetch('http://localhost:5000/api/system/email-config', {
+        const response = await fetch('/api/system/email-config', {
           headers: {
             'Authorization': `Bearer ${localStorage.getItem('access_token')}`
           }
@@ -352,7 +352,7 @@ export default {
       }
 
       try {
-        const response = await fetch('http://localhost:5000/api/system/email-config', {
+        const response = await fetch('/api/system/email-config', {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',
@@ -377,7 +377,7 @@ export default {
     // 获取邮件模板列表
     const fetchTemplates = async () => {
       try {
-        const response = await fetch('http://localhost:5000/api/system/email-templates', {
+        const response = await fetch('/api/system/email-templates', {
           headers: {
             'Authorization': `Bearer ${localStorage.getItem('access_token')}`
           }
@@ -426,8 +426,8 @@ export default {
 
       try {
         const url = showEditTemplateModal.value 
-          ? `http://localhost:5000/api/system/email-templates/${editingTemplateId.value}`
-          : 'http://localhost:5000/api/system/email-templates';
+          ? `/api/system/email-templates/${editingTemplateId.value}`
+          : '/api/system/email-templates';
         
         const response = await fetch(url, {
           method: showEditTemplateModal.value ? 'PUT' : 'POST',
@@ -480,7 +480,7 @@ export default {
       }
 
       try {
-        const response = await fetch('http://localhost:5000/api/system/email-test', {
+        const response = await fetch('/api/system/email-test', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',

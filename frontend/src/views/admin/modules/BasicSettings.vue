@@ -298,7 +298,7 @@ export default {
     // 获取网站配置
     const fetchWebsiteConfig = async () => {
       try {
-        const response = await fetch('http://localhost:5000/api/system/website-config', {
+        const response = await fetch('/api/system/website-config', {
           headers: {
             'Authorization': `Bearer ${localStorage.getItem('access_token')}`
           }
@@ -336,7 +336,7 @@ export default {
       }
 
       try {
-        const response = await fetch('http://localhost:5000/api/system/website-config', {
+        const response = await fetch('/api/system/website-config', {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',

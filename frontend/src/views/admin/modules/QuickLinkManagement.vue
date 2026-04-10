@@ -380,7 +380,7 @@ export default {
     // 获取快捷链接列表
     const fetchQuickLinks = async () => {
       try {
-        const response = await fetch(`http://localhost:5000/api/quick-links/admin?page=${currentPage.value}&per_page=${perPage.value}&search=${searchQuery.value}`, {
+        const response = await fetch(`/api/quick-links/admin?page=${currentPage.value}&per_page=${perPage.value}&search=${searchQuery.value}`, {
           headers: {
             'Authorization': `Bearer ${localStorage.getItem('access_token')}`
           }
@@ -437,8 +437,8 @@ export default {
 
       try {
         const url = showEditModal.value 
-          ? `http://localhost:5000/api/quick-links/${editingId.value}`
-          : 'http://localhost:5000/api/quick-links/';
+          ? `/api/quick-links/${editingId.value}`
+          : '/api/quick-links/';
         
         const response = await fetch(url, {
           method: showEditModal.value ? 'PUT' : 'POST',
@@ -466,7 +466,7 @@ export default {
     // 切换链接状态
     const toggleLinkStatus = async (link) => {
       try {
-        const response = await fetch(`http://localhost:5000/api/quick-links/${link.id}`, {
+        const response = await fetch(`/api/quick-links/${link.id}`, {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',
@@ -498,7 +498,7 @@ export default {
     // 删除链接
     const deleteLink = async (id) => {
       try {
-        const response = await fetch(`http://localhost:5000/api/quick-links/${id}`, {
+        const response = await fetch(`/api/quick-links/${id}`, {
           method: 'DELETE',
           headers: {
             'Authorization': `Bearer ${localStorage.getItem('access_token')}`

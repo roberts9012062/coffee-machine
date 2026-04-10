@@ -198,7 +198,7 @@ export const apiService = {
   getPublicConfig: () => api.get('/system/public-config'),
   
   // 快速链接相关
-  getQuickLinks: () => api.get('/quick-links'),
+  getQuickLinks: () => api.get('/quick-links/'),
   getAdminQuickLinks: (params) => api.get('/quick-links/admin', { params }),
   createQuickLink: (data) => api.post('/quick-links', data),
   updateQuickLink: (id, data) => api.put(`/quick-links/${id}`, data),
