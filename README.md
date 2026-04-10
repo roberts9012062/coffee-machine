@@ -1,103 +1,101 @@
-# 咖啡机商城 - 全栈电商平台
+# Coffee Machine Shop - 全栈电商平台
 
-一个基于 Flask + Vue.js 的全栈电商项目，专注于咖啡机销售平台。
+基于 Flask + Vue 3 的咖啡机在线商城，涵盖用户购物、后台管理、内容运营等完整电商功能。
+
+## 技术栈
+
+| 层级 | 技术 |
+|------|------|
+| 后端 | Flask + Flask-RESTful + SQLAlchemy + JWT |
+| 前端 | Vue 3 (Composition API) + Vite + Tailwind CSS |
+| 数据库 | PostgreSQL |
+| 部署 | Docker Compose (多阶段构建，单容器交付) |
+| 测试 | pytest + SQLite (后端) / Vitest (前端) |
+
+## 功能模块
+
+**用户端** — 商品浏览、分类筛选、购物车、收藏夹、下单、商品评价、主题切换
+
+**管理端** — 商品/分类/订单/用户 CRUD、广告位管理、推荐位管理、页面内容管理、菜单配置、主题配置、系统设置
 
 ## 项目结构
 
 ```
-APP/
-├── backend/          # 后端 Flask 应用
-│   ├── app/          # Flask 应用核心
-│   ├── config/       # 配置文件
-│   ├── controllers/  # 控制器
-│   ├── models/       # 数据模型
-│   ├── tests/        # 测试文件
-│   └── utils/        # 工具函数
-├── frontend/         # 前端 Vue.js 应用
-│   ├── src/          # 源代码
-│   ├── public/       # 静态资源
-│   ├── dist/         # 构建输出
-│   └── tests/        # 前端测试
-├── docker-compose.yml # Docker 配置
-└── Dockerfile       # Docker 镜像配置
+├── backend/
+│   ├── app/__init__.py          # Flask 应用工厂
+│   ├── controllers/             # 16 个蓝图控制器 (REST API)
+│   ├── models/                  # SQLAlchemy 数据模型
+│   ├── config/                  # 数据库配置与初始化
+│   ├── utils/                   # 邮件发送、加密工具
+│   ├── tests/                   # pytest 测试
+│   └── run.py                   # 启动入口
+├── frontend/
+│   ├── src/
+│   │   ├── views/               # 页面组件 (含 AdminDashboard)
+│   │   ├── services/api.js      # Axios 统一 API 层
+│   │   ├── router/              # Vue Router (含路由守卫)
+│   │   ├── composables/         # useTheme, useConfirm, useMessage
+│   │   └── store/               # 轻量响应式状态管理
+│   └── vite.config.js           # 开发代理 /api → localhost:5000
+├── Dockerfile                   # 多阶段构建：前端打包 → Flask 静态服务
+├── docker-compose.yml           # PostgreSQL + App
+└── init-db.sql                  # 数据库初始化 SQL
 ```
 
-## 功能特性
-
-- **用户管理**: 注册、登录、个人信息管理
-- **商品管理**: 商品展示、分类、搜索
-- **购物功能**: 购物车、收藏、下单
-- **评价系统**: 商品评价、点赞
-- **后台管理**: 商品、订单、用户管理
-- **内容管理**: 广告、推荐、页面管理
-- **主题定制**: 样式主题管理
-- **菜单系统**: 动态菜单配置
-
-## 技术栈
-
-- **后端**: Python Flask, PostgreSQL, SQLAlchemy
-- **前端**: Vue.js 3, Vite, Tailwind CSS
-- **数据库**: PostgreSQL
-- **部署**: Docker, Docker Compose
-
-## 安装与运行
+## 快速开始
 
 ### 环境要求
 
-- Python 3.8+
-- Node.js 16+
-- PostgreSQL
-- Docker (可选)
-
-### 安全配置
-
-> ⚠️ **重要安全提醒**：
-> 
-> 项目中的数据库连接信息已从代码中移除。首次运行前需要配置数据库连接：
-> 
-> 1. 复制 `backend/config/db_config_example.py` 为 `backend/config/db_config.py`
-> 2. 修改 `db_config.py` 中的数据库连接参数
-> 3. 或者设置相应的环境变量
+- Python 3.8+, Node.js 16+, PostgreSQL
 
 ### 本地开发
 
-#### 后端设置
+**1) 后端**
 
 ```bash
 cd backend
 pip install -r requirements.txt
-
-# 配置数据库连接
-cp config/db_config_example.py config/db_config.py
-# 编辑 config/db_config.py 文件，填入实际的数据库连接信息
-
-python create_db.py  # 创建数据库
-python config/init_db.py  # 初始化表结构
-python run.py  # 启动后端服务
+cp config/db_config_example.py config/db_config.py   # 填入数据库连接信息
+python config/init_db.py                               # 初始化表结构
+python run.py                                           # 启动 (默认端口 5000)
 ```
 
-#### 前端设置
+**2) 前端**
 
 ```bash
 cd frontend
 npm install
-npm run dev  # 启动前端开发服务器
+npm run dev     # 启动开发服务器 (默认端口 3003，自动代理 /api 到后端)
 ```
 
 ### Docker 部署
 
 ```bash
-docker-compose up -d  # 启动所有服务
+docker-compose up -d    # PostgreSQL (5432) + App (3003)
 ```
 
-## API 接口
+生产模式下前端构建产物嵌入 Flask 的 `static/` 目录，单容器同时提供 API 和前端静态文件服务。
 
-后端 API 服务默认运行在 `http://localhost:5000`
+## API 概览
 
-## 贡献
+所有接口前缀 `/api`，需认证的接口使用 JWT Bearer Token。
 
-欢迎提交 Issue 和 Pull Request 来改进项目。
+| 模块 | 路径前缀 | 说明 |
+|------|----------|------|
+| 用户 | `/api/users` | 注册、登录、个人信息 |
+| 商品 | `/api/products` | 商品 CRUD、搜索 |
+| 订单 | `/api/orders` | 下单、订单管理 |
+| 分类 | `/api/categories` | 商品分类 |
+| 购物车 | `/api/cart` | 购物车操作 |
+| 收藏 | `/api/favorites` | 收藏夹 |
+| 评价 | `/api/reviews` | 商品评价 |
+| 广告 | `/api/ads` | 首页广告位 |
+| 推荐 | `/api/featured` | 推荐商品 |
+| 页面 | `/api/pages` | 内容页面 |
+| 菜单 | `/api/menus` | 导航菜单 |
+| 主题 | `/api/themes` | 主题配置 |
+| 系统 | `/api/system` | 系统设置 |
 
 ## 许可证
 
-[MIT License](LICENSE)
+[MIT](LICENSE)
